@@ -134,7 +134,9 @@
       card.querySelector('.card-copy')?.insertAdjacentHTML('beforeend',`<p class="inventory-card-status ${gaps.length?'':'ready'}">${gaps.length?`${gaps.length} material${gaps.length===1?'':'s'} to match`:'Materials matched'}</p>`);
     });
   };
+  const view=()=>app.querySelector('header nav .active')?.dataset.view||'dashboard';
   const addSearch=()=>{
+    if(!['dashboard','labs'].includes(view()))return;
     const target=app.querySelector('.dashboard-head,.hero');
     if(!target||app.querySelector('.workspace-search'))return;
     target.insertAdjacentHTML('afterend',`<section class="workspace-search"><label><span>Search every lab, lesson, command, part, and troubleshooting note</span><input data-workspace-search value="${esc(W.search)}" placeholder="Try: SSH, GPIO, motion, autostart…"></label><div class="search-results"></div></section>`);
@@ -155,12 +157,14 @@
     results.innerHTML=W.search?entries.length?entries.map(({c,i,l})=>`<button data-workspace-open="${esc(c.id)}" data-workspace-lesson="${i}"><b>${esc(c.title)}</b><span>Lesson ${i+1}: ${esc(l.title)}</span></button>`).join(''):'<p>No matching lesson yet. Try a simpler term.</p>':'';
   };
   const progressPanel=()=>{
+    if(view()!=='progress')return;
     const heading=app.querySelector('.dashboard-head');
     if(!heading||app.querySelector('.workspace-progress'))return;
     const completed=completedCourses();
     heading.insertAdjacentHTML('afterend',`<section class="workspace-progress"><div><p class="eyebrow">Portfolio & certificate</p><h2>Your completed builds</h2><p>${completed.length?`${completed.map(c=>esc(c.title)).join(' · ')}. Print this page when you want a compact record of your work.`:'Complete each lesson checklist and knowledge check to add a lab here.'}</p><label>Builder name <input data-workspace-name value="${esc(W.builderName)}" placeholder="Your name"></label><button class="secondary" data-workspace-certificate ${completed.length?'':'disabled'}>Print completion record</button></div><div><p class="eyebrow">Instructor tools</p><h2>Review one builder’s local record</h2><p>This browser-only starter keeps progress private on this device. Export it for a facilitator, or import it onto another browser.</p><label>Facilitator feedback<textarea data-workspace-instructor-note placeholder="Observed strengths, safety concerns, or a suggested next lab…">${esc(W.instructorNote||'')}</textarea></label><button class="secondary" data-workspace-export>Export progress + review</button><label class="import-label">Import progress<input type="file" data-workspace-import accept="application/json"></label><button class="danger-link" data-workspace-reset>Reset this browser</button><p class="sync-note">Cloud sync is intentionally unavailable until Pi Lab has an approved sign-in and privacy model.</p></div></section><section class="workspace-certificate print-only"><h1>Pi Lab build record</h1><p>This record recognizes ${esc(W.builderName||'a builder')} for completing ${completed.length} Pi Lab build${completed.length===1?'':'s'}.</p><ul>${completed.map(c=>`<li>${esc(c.title)}</li>`).join('')}</ul>${W.instructorNote?`<p><b>Facilitator note:</b> ${esc(W.instructorNote)}</p>`:''}<p>Created by Nikki</p></section>`);
   };
   const stationPanel=()=>{
+    if(view()!=='health')return;
     const page=app.querySelector('.dashboard-head');
     if(!page||app.querySelector('.workspace-station'))return;
     const items=['Save or export any builder notes needed for the next session','Close apps and run a clean shutdown before removing power','Wait until activity stops, then disconnect power and peripherals','Return the microSD card, power supply, display cable, and loose components to the labeled station','Visually check the bench is clear and report damaged or missing parts'];
